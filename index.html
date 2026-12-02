@@ -268,6 +268,8 @@ const PIMG={};function fig(dead,sm,col){const k=dead+'-'+sm+col,w=sm?9:14;if(!PI
 function pplHTML(e){const n=e.dd+e.inj;if(!n)return'';const sm=n>12?1:0,col=e.role==='away'?css('--ink'):css(e.side==='r'?'--rpf':'--hpf');return `<div class="ppl${sm?' sm':''}">${fig(1,sm,col).repeat(e.dd)}${fig(0,sm,col).repeat(e.inj)}</div>`}
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// image addresses (safety review 2026-12-01): only PHW uploads over https or images embedded by the build, always escaped
+const imgSrc=s=>/^(https:\/\/publichealthwatch\.org\/|data:image\/(jpeg|png|webp);base64,)/i.test(String(s||''))?esc(s):'';
 const dec=d=>{const p=d.split('-').map(Number);return p[0]+((p[1]||6)-1)/12+((p[2]||1)-1)/365};
 const ROLE={l:['--harm','--harmT'],r:['--rew','--rewT'],away:['--muted','--muted']};
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -328,7 +330,7 @@ const brk=h=>h.replace(/&lt;br\s*\/?&gt;/gi,'<br>');
 const nowid=h=>h.replace(/ (\S+)$/,'&nbsp;$1');
 const plain=s=>nowid(brk(esc(String(s).replace(/<\/?b>/gi,'').trim())));
 const rich=s=>esc(s).replace(/&lt;(\/?)b&gt;/g,'<$1b>');
-function clipHTML(k){if(!k.src)return `<figure class="clip ph"><b>Clipping placeholder</b><span>${esc(k.file)}</span></figure>`;return `<figure class="clip"><img src="${k.src}" alt="Newspaper clipping">${k.cap?`<figcaption class="cap">${esc(k.cap)}</figcaption>`:''}</figure>`}
+function clipHTML(k){const src=imgSrc(k.src);if(!src)return `<figure class="clip ph"><b>Clipping placeholder</b><span>${esc(k.file)}</span></figure>`;return `<figure class="clip"><img src="${src}" alt="Newspaper clipping">${k.cap?`<figcaption class="cap">${esc(k.cap)}</figcaption>`:''}</figure>`}
 function clipsHTML(c){if(!c)return'';if(c.length===1)return `<div class="clips">${clipHTML(c[0])}</div>`;return `<div class="clips car" role="group" aria-roledescription="carousel" aria-label="${c.length} clippings"><div class="track">${c.map(clipHTML).join('')}</div><div class="nav"><button class="pv" aria-label="Previous clipping">‹</button><span class="ct">1 of ${c.length}</span><button class="nx" aria-label="Next clipping">›</button></div></div>`}
 // magnifier over the ad (Sab 2026-11-30, the ad says "Take a good look"): follows a mouse or pen; on touch, a tap puts it there and a tap
 // outside the ad hides it
@@ -379,7 +381,7 @@ function build(){
       prev=e.y}
     // a milestone row with a clipping is a plain gray box with no icon in the rewards column (Sab 2026-11-30, first used for Formosa's 2001
     // Plastics News ad): date, text, the whole image with a magnifier over it, credit, zoom hint
-    const adSrc=e.side==='m'?(e.ad||(e.clips&&e.clips[0].src)):'';
+    const adSrc=e.side==='m'?imgSrc(e.ad||(e.clips&&e.clips[0].src)):'';
     if(adSrc){const cr=e.clips&&e.clips[0].cap,t=e.body.replace(/<[^>]+>/g,'').trim();
       // ad mockups (Sab 2026-12-01, build/ad-mockups.js sets FPL_ADV): 1 full-width break, 2 full width with the nearest red flags beside it
       let near='';if(ADV===2){const i=LIST.indexOf(e),bef=LIST.slice(0,i).filter(o=>o.side==='l').slice(-2),aft=LIST.slice(i+1).filter(o=>o.side==='l').slice(0,1),ns=[...bef,...aft];

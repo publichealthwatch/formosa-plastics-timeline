@@ -12,7 +12,7 @@ Live: https://publichealthwatch.github.io/formosa-plastics-timeline/
 
 If nothing in the sheet changed, the run says "No changes" and publishes nothing.
 
-If the run shows a red X, open it to read the message. "SHEET_ID secret is missing" means a repo admin has to add the secret (below). "Is the sheet shared...?" means the sheet's sharing setting changed. For anything else, send the link to the run to Sab.
+If the run shows a red X, open it to read the message. "SHEET_ID secret is missing" means a repo admin has to add the secret (below). "Is the sheet shared...?" means the sheet's sharing setting changed. 
 
 Notes from the build (for example a clipping link that is not on publichealthwatch.org) show on the run's summary page. The page still publishes; fix those rows and sync again.
 
@@ -21,10 +21,10 @@ You need write access to this repo to see the Run workflow button.
 ## Setup (repo admin, once)
 
 - Settings, Secrets and variables, Actions, New repository secret: name `SHEET_ID`, value = the part of the sheet's URL between `/d/` and `/edit`. A secret keeps the id out of this public repo; anyone with the id could open the sheet's notes and sources.
-- Give each reporter who syncs write access (Settings, Collaborators and teams).
+- Give the person who syncs write access (Settings, Collaborators and teams).
 
 ## What is in this repo
 
 - `index.html`, `embed.js`, `fonts/`: the published timeline (GitHub Pages serves `main`).
-- `timeline/`: the build code. The sync workflow builds from it. Design and code changes are made in Sab's working copy and copied here by her publish script, so edit the sheet, not these files.
+- `timeline/`: the build code. The sync workflow builds from it. 
 - The sheet's contents, notes and sources are never committed.

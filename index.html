@@ -403,7 +403,7 @@ let GEO={W:0,H:0};
 function layout(){
   const tl=document.getElementById('tl'),W=tl.clientWidth;if(!W)return;
   const mob=getComputedStyle(tl).getPropertyValue('--mob').trim()==='1';
-  const GUT=mob?0:150,LW=mob?Math.round(W*.86):Math.round((W-GUT)*.58),RW=mob?LW:W-GUT-LW,SX=mob?W/2:LW+GUT/2;
+  const GUT=mob?0:150,LW=mob?Math.round(W*.86):Math.round((W-GUT)*.5),RW=mob?LW:W-GUT-LW,SX=mob?W/2:LW+GUT/2;
   ITEMS.forEach(it=>{if(it.t==='ev'){const l=it.e.side==='l',w=l?LW:RW;it.el.style.width=w+'px';it.el.style.left=(l?0:W-w)+'px';const cd=it.el.querySelector('.card.hasclip');if(cd)cd.classList.remove('wide')}else if(it.t==='open'){it.el.style.width=W+'px';const t=it.el.firstChild;if(mob){t.style.left='0';t.style.right='0';t.style.width=''}else{t.style.left='';t.style.right=(W-SX+34)+'px';t.style.width=Math.min(LW-20,420)+'px'}}});
   ITEMS.forEach(it=>{it.h=it.t==='open'?it.el.firstChild.offsetHeight:it.el.offsetHeight});
   const ch=tl.querySelectorAll('.colh');ch[0].style.left='0';ch[0].style.width=(mob?W/2:LW)+'px';ch[1].style.left=(mob?W/2:LW+GUT)+'px';ch[1].style.width=(mob?W/2:RW)+'px';ch[1].style.textAlign=mob?'right':'left';

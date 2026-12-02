@@ -191,14 +191,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ms.ad{margin:0;transform:none;max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;background:#fff;box-shadow:inset 0 0 0 1px #B5B9BA;padding:18px 30px 18px 20px}
 .ms.ad::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:#B5B9BA}
 .ms.ad .cd{font-size:13px;font-weight:600;color:var(--ink)}.ms.ad figcaption p{margin:0;font-size:17px;line-height:1.5;color:var(--ink)}.ms.ad .cap{padding:0;background:none}
-.adbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff;overflow:hidden}
-.adbox[open]{display:flex;flex-direction:column}
-.adbox::backdrop{background:rgba(38,42,43,.94)}
-.adx{-webkit-appearance:none;appearance:none;align-self:flex-end;margin:14px 16px 10px;font:600 13px/1 Inter,system-ui,sans-serif;padding:9px 14px;border:1px solid rgba(255,255,255,.6);border-radius:999px;background:transparent;color:#fff;cursor:pointer}
-.adx:hover{border-color:#fff}.adx:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.adsc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 24px 24px;overflow:auto;cursor:zoom-out}
-.adsc img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;cursor:default}
-@media (max-width:760px){.adsc{justify-content:flex-start;padding:0 0 16px}.adsc img{max-width:none;max-height:none;height:calc(100vh - 90px);height:calc(100dvh - 90px);width:auto;margin:auto}}
+/* full-screen ad view (Sab 2026-12-01, after an Interface Craft critique): the ad lifts out of the timeline into the view and shrinks back on close
+   (FLIP transform set in wireLens, no @keyframes: the WordPress scoper breaks them); the dim is the dialog's own background so it can fade */
+.adbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(38,42,43,0);color:#fff;overflow:hidden;transition:background-color .34s cubic-bezier(0.4,0,0.2,1)}
+.adbox[open]{display:block}.adbox.in{background:rgba(38,42,43,.94);transition:background-color .3s var(--ease-out)}
+.adbox::backdrop{background:transparent}
+.adsc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:68px 24px 28px;overflow:auto;cursor:zoom-out}
+.adsc img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;cursor:default;transform-origin:0 0;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+/* close: a 40 px round icon button on frosted white, floating top right; fades and scales in once the ad has nearly landed, presses down slightly */
+.adx{-webkit-appearance:none;appearance:none;position:absolute;top:14px;right:16px;z-index:1;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;opacity:0;transform:scale(.9);transition:opacity .16s ease,transform .2s var(--ease-out),background-color .15s ease;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.adbox.in .adx{opacity:1;transform:none;transition-delay:.16s,.16s,0s}
+.adx svg{width:18px;height:18px;display:block;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+@media (hover:hover) and (pointer:fine){.adx:hover{background:rgba(255,255,255,.26)}}
+.adbox.in .adx:active{transform:scale(.92);transition-delay:0s}
+.adx:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:760px){.adsc{justify-content:flex-start;padding:64px 0 20px}.adsc img{max-width:none;max-height:none;height:calc(100vh - 84px);height:calc(100dvh - 84px);width:auto;margin:auto;box-shadow:none}}
 .adimg{position:relative;cursor:zoom-in;touch-action:manipulation;margin-top:4px}
 /* hint only on touch screens (Sab 2026-12-01: no hint line on desktop) */
 .adhint{font-size:13px;color:var(--muted);font-style:italic;margin-top:-4px;display:none}
@@ -213,6 +220,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* ad mockups (2026-12-01): .v1 full-width break, .v2 full width with the nearest red flags beside it; only on dist/formosa-ad-mockup-*.html */
 .ms.ad.v1,.ms.ad.v2{background:#F1F1EF;box-shadow:none;padding:30px max(24px,calc((100% - 860px)/2)) 26px}.ms.ad.v1::after,.ms.ad.v2::after{display:none}
 .ms.ad.v1{text-align:center;align-items:center}.ms.ad.v1 .adimg{width:100%}
+/* Sab 2026-12-01: ad, credit and hint centered on the page; date and caption centered on the spine (--so = spine minus page center, --tw = widest text that fits around the spine; set in layout()) */
+.ms.ad.v1>.cd,.ms.ad.v1>figcaption{position:relative;left:var(--so,0px);max-width:var(--tw,none)}
 .ms.ad.v2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);grid-template-areas:"cd cd" "fc fc" "near img" "near cap" "near hint";gap:8px 28px;padding-left:max(24px,calc((100% - 1040px)/2));padding-right:max(24px,calc((100% - 1040px)/2))}
 .ms.ad.v2>.cd{grid-area:cd}.ms.ad.v2>figcaption{grid-area:fc}.ms.ad.v2>.adimg{grid-area:img}.ms.ad.v2>.cap{grid-area:cap}.ms.ad.v2>.adhint{grid-area:hint}.ms.ad.v2>.near{grid-area:near}
 .near{display:flex;flex-direction:column;gap:10px;align-self:start;margin-top:4px}.near .nl{font-size:13px;color:var(--muted)}
@@ -334,8 +343,29 @@ function wireLens(root){root.querySelectorAll('.ms.ad').forEach(fig=>{const box=
     const d=L.clientWidth/2;L.style.left=x+'px';L.style.top=y+'px';L.style.backgroundImage=`url("${im.currentSrc||im.src}")`;L.style.backgroundSize=r.width*Z+'px '+r.height*Z+'px';
     L.style.backgroundPosition=(d-x*Z)+'px '+(d-y*Z)+'px';L.classList.add('on')};
   const hide=()=>L.classList.remove('on');
-  const open=()=>{hide();if(!dlg||!dlg.showModal){window.open(im.currentSrc||im.src,'_blank','noopener');return}dlg.showModal();requestAnimationFrame(()=>{sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2})};
-  if(dlg){dlg.querySelector('.adx').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target===sc)dlg.close()});dlg.addEventListener('close',()=>box.focus({preventScroll:true}))}
+  /* ─────────────────────────────────────────────────────────
+   * FULL-SCREEN AD STORYBOARD (Sab 2026-12-01)
+   *  open     0ms  backdrop fades in (300 ms)
+   *           0ms  ad lifts from its place in the timeline and grows into the view (420 ms)
+   *         160ms  close button fades in, scale .9 → 1
+   *  close    0ms  close button and backdrop fade out
+   *           0ms  ad shrinks back to its place (340 ms), then the view closes
+   *  reduced motion: no flight, the backdrop and button still fade
+   * ───────────────────────────────────────────────────────── */
+  const AD_T={open:420,close:340},AD_EASE='cubic-bezier(0.32,0.72,0,1)',still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const big=dlg&&dlg.querySelector('.adsc img');let busy=false;
+  const fromInline=()=>{const a=im.getBoundingClientRect(),z=big.getBoundingClientRect();return `translate(${a.left-z.left}px,${a.top-z.top}px) scale(${a.width/z.width})`};
+  const open=()=>{hide();if(!dlg||!dlg.showModal){window.open(im.currentSrc||im.src,'_blank','noopener');return}if(dlg.open||busy)return;
+    dlg.showModal();sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
+    if(!still()){big.style.transition='none';big.style.transform=fromInline();im.style.opacity='0';big.getBoundingClientRect();
+      big.style.transition=`transform ${AD_T.open}ms ${AD_EASE}`;big.style.transform=''}
+    dlg.classList.add('in')};
+  const shut=()=>{if(!dlg.open||busy)return;busy=true;dlg.classList.remove('in');
+    const done=()=>{im.style.opacity='';big.style.transition='none';big.style.transform='';dlg.close();busy=false};
+    if(still()){setTimeout(done,200);return}
+    big.style.transition=`transform ${AD_T.close}ms ${AD_EASE}`;big.style.transform=fromInline();setTimeout(done,AD_T.close)};
+  if(dlg){dlg.querySelector('.adx').addEventListener('click',shut);dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target===sc)shut()});
+    dlg.addEventListener('cancel',ev=>{ev.preventDefault();shut()});dlg.addEventListener('close',()=>box.focus({preventScroll:true}))}
   box.addEventListener('pointermove',ev=>{if(ev.pointerType!=='touch')at(ev.clientX,ev.clientY)});
   box.addEventListener('pointerleave',hide);
   box.addEventListener('click',open);
@@ -354,7 +384,7 @@ function build(){
       // ad mockups (Sab 2026-12-01, build/ad-mockups.js sets FPL_ADV): 1 full-width break, 2 full width with the nearest red flags beside it
       let near='';if(ADV===2){const i=LIST.indexOf(e),bef=LIST.slice(0,i).filter(o=>o.side==='l').slice(-2),aft=LIST.slice(i+1).filter(o=>o.side==='l').slice(0,1),ns=[...bef,...aft];
         near=`<div class="near"><span class="nl">Red flags, ${esc(ns[0].when)} to ${esc(ns[ns.length-1].when)}</span>${ns.map(o=>{const pl=peopleLine(o);return`<div class="mini" style="--c:${CATC[o.cat]};--t:${CATT[o.cat]}"><span class="chip">${glyphHTML(o)}</span><span class="mb"><span class="cd">${esc(o.when)}</span>${pl?`<span class="pp">${pl}</span>`:''}<span class="tx">${plain(o.body)}</span></span></div>`}).join('')}</div>`}
-      h+=`<figure class="ms ad${ADV?' v'+ADV:''}" data-k="${plan.length}"><span class="cd">${esc(e.when)}</span><figcaption><p>${nowid(esc(t))}</p></figcaption><div class="adimg" role="button" tabindex="0" aria-label="${esc(t)} View it larger"><img src="${adSrc}" alt=""><i class="lens" aria-hidden="true"></i></div>${cr?`<span class="cap">${esc(cr)}</span>`:''}<span class="adhint" aria-hidden="true"><span class="tp">Tap the ad to enlarge</span></span><dialog class="adbox" aria-label="${esc(t)}, enlarged"><button type="button" class="adx">Close</button><div class="adsc"><img src="${adSrc}" alt="${esc(t)}"></div></dialog>${near}</figure>`;plan.push({t:'ms',e});return}
+      h+=`<figure class="ms ad${ADV?' v'+ADV:''}" data-k="${plan.length}"><span class="cd">${esc(e.when)}</span><figcaption><p>${nowid(esc(t))}</p></figcaption><div class="adimg" role="button" tabindex="0" aria-label="${esc(t)} View it larger"><img src="${adSrc}" alt=""><i class="lens" aria-hidden="true"></i></div>${cr?`<span class="cap">${esc(cr)}</span>`:''}<span class="adhint" aria-hidden="true"><span class="tp">Tap the ad to enlarge</span></span><dialog class="adbox" aria-label="${esc(t)}, enlarged"><button type="button" class="adx" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button><div class="adsc"><img src="${adSrc}" alt="${esc(t)}"></div></dialog>${near}</figure>`;plan.push({t:'ms',e});return}
     if(e.side==='m'){h+=`<div class="ms" data-k="${plan.length}"><span class="msd">${esc(e.when)}</span><span class="mst">${nowid(esc(e.body.replace(/<[^>]+>/g,'').trim()))}</span></div>`;plan.push({t:'ms',e});return}
     const [c,cT]=ROLE[e.role==='away'?'away':e.side],st=`--c:var(${c});--cT:var(${cT});--side:${CATC[e.cat]};--sideT:${CATT[e.cat]}${e.side==='r'&&e.role!=='away'?';--w:22%':''}`;
     const g=glyphHTML(e),cnt=countLine(e),pl=peopleLine(e),cl=clipsHTML(e.clips),cls=['card',e.body.length<120&&!cl?'sm':'',e.role==='away'?'away':'',g?'':'nog',cl?'hasclip':''].filter(Boolean).join(' ');
@@ -383,7 +413,7 @@ function layout(){
       if(mob){it.mark=y+14;it.el.firstChild.style.top='34px';bL=bR=y+34+it.h+16}
       else{it.mark=y+28;it.el.firstChild.style.top='0';bL=bR=y+Math.max(56,it.h)+28}
       last=it.mark}
-    else if(it.t==='ms'&&it.el.classList.contains('ad')){const y=Math.max(bL,bR)+56;it.el.style.left=(ADV?0:W-RW)+'px';it.el.style.width=(ADV?W:RW)+'px';if(ADV===1&&!mob){const cw=Math.min(860,2*(Math.min(SX,W-SX)-24));it.el.style.paddingLeft=Math.round(SX-cw/2)+'px';it.el.style.paddingRight=Math.round(W-SX-cw/2)+'px'}else{it.el.style.paddingLeft='';it.el.style.paddingRight=''}it.el.style.top=y+'px';it.h=it.el.offsetHeight;it.mark=y+8;bL=bR=y+it.h+16;last=y+it.h-40}
+    else if(it.t==='ms'&&it.el.classList.contains('ad')){const y=Math.max(bL,bR)+56;it.el.style.left=(ADV?0:W-RW)+'px';it.el.style.width=(ADV?W:RW)+'px';it.el.style.paddingLeft=it.el.style.paddingRight='';if(ADV===1&&!mob){it.el.style.setProperty('--so',Math.round(SX-W/2)+'px');it.el.style.setProperty('--tw',Math.round(Math.min(620,2*(Math.min(SX,W-SX)-24)))+'px')}else{it.el.style.removeProperty('--so');it.el.style.removeProperty('--tw')}it.el.style.top=y+'px';it.h=it.el.offsetHeight;it.mark=y+8;bL=bR=y+it.h+16;last=y+it.h-40}
     else if(it.t==='ms'){const y=Math.max(bL,bR)+(last<0?24:40);it.el.style.left=SX+'px';it.el.style.top=y+'px';it.mark=y+8;bL=bR=y+it.h+4;last=y+it.h-40}
     else if(it.t==='gap'){const y=Math.max(bL,bR)+34;it.mark=y;it.el.style.left=SX+'px';it.el.style.top=y+'px';bL=bR=y+30;last=y}
     else{const l=it.e.side==='l';let d,top;

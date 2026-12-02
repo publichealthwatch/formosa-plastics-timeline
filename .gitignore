@@ -1,0 +1,4 @@
+# The sheet (with notes and sources) and the build output are made on each run and never committed.
+timeline/data/
+timeline/dist/
+timeline/warnings.txt

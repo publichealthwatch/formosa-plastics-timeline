@@ -1,0 +1,224 @@
+:root{
+  --bg:#FFFFFF;--ink:#262A2B;--ink2:#3B4142;--muted:#626869;--rule:#E3E5E5;--spine:#C9CDCE;--track:#262A2B;
+  /* motion tokens (2026-11-25, after Emil Kowalski's animation rules): strong ease-out for things that grow, ease-in-out for things that move on screen */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-soft:cubic-bezier(0.33,0,0.2,1);--ease-io:cubic-bezier(0.77,0,0.175,1);
+  --harm:#8A0155;--harmT:#8A0155;--rew:#E6AE54;--rewT:#8A5C10;
+  --wash:8%;
+  --hb:color-mix(in srgb,#8A0155 8%,#fff);--hf:#262A2B;--rb:color-mix(in srgb,#E6AE54 22%,#fff);--rf:#262A2B;--ha:#8A0155;--ra:#8A5C10;--rbar:#E6AE54;--hdf:var(--bg);--hdi:var(--ink);--rdf:var(--bg);--rdi:var(--ink);--hpf:var(--hf);--rpf:var(--rf);
+  --f-ui:"Inter","Helvetica Neue",Arial,sans-serif;--f-serif:var(--f-ui);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+:focus-visible{outline:2px solid var(--track);outline-offset:3px}
+.tick{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.tick .in{max-width:1180px;margin:0 auto;padding:10px 20px 11px;display:flex;flex-wrap:wrap;gap:4px 26px;align-items:baseline}
+.tick .y{font-size:13px;font-weight:600;color:var(--muted);min-width:11em}
+.tick .n{display:inline-flex;gap:6px;align-items:baseline;font-size:13px;color:var(--muted)}
+.tick .n b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.tick .n.sp b{color:var(--ha)}.tick .n.pm b{color:var(--ra)}
+.tbar{display:inline-flex;align-items:center;gap:10px;flex:0 1 auto}
+.tbar .bars{display:flex;align-items:center;width:200px;flex:0 1 200px;min-width:80px}
+.tbar .half{flex:1;display:flex;min-width:0}.tbar .half.l{justify-content:flex-end}
+.tbar .bl,.tbar .br{display:block;height:8px;width:0;transition:width .3s var(--ease-out)}.tbar .bl{background:var(--ha)}.tbar .br{background:var(--rbar)}
+.tbar .bc{display:block;flex:none;width:1.5px;height:14px;background:var(--ink)}
+.bar{position:sticky;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--rule);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar .in{max-width:1180px;margin:0 auto;padding:9px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.dec{position:relative;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.dec button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--muted) 85%,var(--bg));white-space:nowrap;transition:color .15s ease}
+.dec button[aria-current="true"]{color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.dec button:hover{color:var(--ink)}}
+/* the dark tab: a copy of the labels in white on ink, clipped to the current decade; the clip slides from one decade to the next (2026-11-25) */
+/* current decade (Sab 2026-12-01: the ink pill was too heavy): ink text on a pale gray pill, same as the rail ahead on the spine */
+.dec .hl{position:absolute;left:0;top:0;bottom:0;width:max-content;display:flex;gap:7px;background:#E9EBEB;color:var(--ink);pointer-events:none;clip-path:inset(0 100% 0 0 round 999px)}
+.dec .hl.go{transition:clip-path .32s var(--ease-io)}
+.dec .hl span{padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.dec button:focus-visible{outline:2px solid var(--track)}
+.wrap{max-width:1180px;margin:0 auto}
+.tl{--mob:0;position:relative;margin-top:30px;margin-bottom:30vh;overflow-x:clip}
+.tl img{max-width:none}
+.colh{position:absolute;top:0;font-size:13px;font-weight:600}
+.colh.l{color:var(--ha);text-align:right}.colh.r{color:var(--ra)}
+/* spine (Sab 2026-12-01: felt laggy): the dark part is a sticky line drawn by the browser, not resized from JS a frame after the scroll.
+   It is 55% of the viewport tall, starts above the rail (negative margin) and sticks to the top, so it always ends at the reading line (55% down, the same line update() uses);
+   clip-path trims what pokes out above or below the rail without breaking sticky */
+.rail{position:absolute;top:0;width:1px;margin-left:-.5px;background:#DCDFE0;z-index:1;clip-path:inset(0 -3px)}
+.trk{display:block;position:sticky;top:0;width:1px;margin-left:0;height:55vh;height:55dvh;margin-top:-55vh;margin-top:-55dvh;background:#7D8384}
+/* connectors run under the spine so they end cleanly at it; gray ahead, ink once scrolled past, like the track (Sab 2026-11-24) */
+.tie{position:absolute;height:1px;background:var(--spine);z-index:0;transition:background .2s ease,border-color .2s ease}.tie.on{transition-duration:.6s;transition-timing-function:var(--ease-soft)}
+.tie.on{background:var(--track)}
+.tie.away{height:0;background:none;border-top:1.5px dashed var(--spine)}.tie.away.on{background:none;border-color:var(--track)}
+.dt{position:absolute;z-index:4;transform:translate(-50%,-50%);width:max-content;max-width:132px;padding:2px 8px;background:var(--bg);font-size:13px;font-weight:600;line-height:1.3;color:var(--muted);text-align:center}
+.ev{position:absolute;z-index:3}
+/* card light-up (Sab 2026-12-01: too sudden): lighting up takes 600 ms on a gentle curve (--ease-soft; the sharp ease-out did most of the fade in the first 150 ms) and the card's parts follow each other 45 ms apart (panel, date, people line, text, then the rest); dimming on the way back up is a quick 200 ms with no stagger */
+.ev .card>*,.ev .quote>*,.ev .quote::before{transition:opacity .2s ease}
+.ev.on .card>*,.ev.on .quote>*,.ev.on .quote::before{transition:opacity .6s var(--ease-soft)}
+.ev.on .card>:nth-child(2),.ev.on .quote>:nth-child(2){transition-delay:45ms}.ev.on .card>:nth-child(3),.ev.on .quote>:nth-child(3){transition-delay:90ms}.ev.on .card>:nth-child(n+4),.ev.on .quote>:nth-child(n+4){transition-delay:135ms}
+.ev:not(.on) .card>*,.ev:not(.on) .quote>*,.ev:not(.on) .quote::before{opacity:.36}
+/* 2001 ad (Sab 2026-12-01): dims and lights up like the cards, same timing and stagger (date, line, ad, credit, buttons); the enlarged view is left alone */
+.ms.ad>:not(.adbox){transition:opacity .2s ease}.ms.ad.on>:not(.adbox){transition:opacity .6s var(--ease-soft)}
+.ms.ad.on>:nth-child(2){transition-delay:45ms}.ms.ad.on>:nth-child(3){transition-delay:90ms}.ms.ad.on>:nth-child(n+4):not(.adbox){transition-delay:135ms}
+.ms.ad:not(.on)>:not(.adbox){opacity:.36}
+.card{position:relative;border:0;background:var(--cb);color:var(--cf);padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:start}
+.card.nog{grid-template-columns:minmax(0,1fr)}
+.card.sm{padding:13px 18px}
+.ev.l{--cb:var(--hb);--cf:var(--hf)}.ev.r{--cb:var(--rb);--cf:var(--rf)}
+.card.away{--cb:color-mix(in srgb,var(--muted) 9%,var(--bg));--cf:var(--ink);border:1.5px dashed var(--muted)}
+.card .cl{grid-column:2;min-width:0}.card.nog .cl{grid-column:1}
+.card.wide{grid-template-columns:auto minmax(0,1fr) minmax(0,.85fr);gap:8px 20px}.card.wide.nog{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+.card.wide .cl{grid-column:auto}
+/* desktop: reward cards mirror the harm cards, symbols on the outer (right) edge */
+.ev.r .card{grid-template-columns:minmax(0,1fr) auto}.ev.r .card.nog{grid-template-columns:minmax(0,1fr)}
+.ev.r .card .glyph{grid-column:2;grid-row:1}.ev.r .card .tx{grid-column:1;grid-row:1}.ev.r .card .cl{grid-column:1;grid-row:2}
+.ev.r .card.wide{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) auto}.ev.r .card.wide.nog{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+.card.hasclip:not(.wide) .glyph{grid-row:1 / span 2}.ev.r .card.wide .glyph{grid-column:3}.ev.r .card.wide .cl{grid-column:2;grid-row:1}
+.glyph{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:30px}
+.glyph img,.glyph svg{display:block}
+/* icons stay white even when a WordPress theme sets svg or path fills (Sab 2026-12-01: icons showed black on WordPress) */
+.glyph svg,.glyph svg *{fill:#fff!important;stroke:none!important}
+.glyph{width:34px}
+.ppl{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 2px;width:34px}.ppl.sm{gap:2px 2px}.ppl img{display:block}
+.tx{display:grid;gap:7px;min-width:0}
+.cd{font-size:13px;font-weight:600;color:inherit;opacity:.75}
+.cut{display:grid;gap:4px;margin-top:2px}.cut .cb{display:block;height:8px;background:color-mix(in srgb,currentColor 18%,transparent)}.cut .cb i{display:block;height:100%;background:currentColor}.cut .ct2{font-size:13px;opacity:.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card p{margin:0;color:inherit;font-size:17px;line-height:1.5}
+.card p b{font-weight:600}
+.where{font-size:13px;font-weight:600;color:inherit;opacity:.75}
+.src{font-size:12px;font-weight:700;color:var(--muted)}
+.quote{position:relative;padding:4px 0 6px 38px;display:grid;gap:8px}
+.quote::before{content:"\201C";position:absolute;left:0;top:-14px;font-family:var(--f-serif);font-size:68px;line-height:1;color:var(--cT)}
+.quote blockquote{margin:0;font-family:var(--f-serif);font-style:italic;font-size:22px;line-height:1.38}
+.quote .who{font-size:13px;color:var(--muted)}
+.clips{min-width:0;max-width:100%;overflow:hidden}
+.car .track{width:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.car .track::-webkit-scrollbar{display:none}
+.clip{margin:0;background:#fff;color:#0D1F2D}
+.clip img{display:block;width:100%;height:auto;border:1px solid rgba(13,31,45,.18)}
+.clip.ph{border:1.5px dashed rgba(13,31,45,.35);min-height:104px;display:grid;align-content:center;justify-items:center;gap:2px;padding:14px;text-align:center}
+.clip.ph b{font-size:13px;font-weight:600;color:#626869}
+.clip.ph span{font-size:13px;word-break:break-word}
+.cap{font-size:13px;color:var(--muted);padding-top:5px;background:var(--bg)}
+.car .clip{flex:0 0 100%;scroll-snap-align:start}
+.car .nav{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.car .nav button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink);font-size:15px}
+.car .nav button:disabled{opacity:.35;cursor:default}
+.open{position:absolute;left:0;z-index:3;scroll-margin-top:90px}
+.open .txt{position:absolute;top:0;text-align:right}
+.open .num{font-weight:600;font-size:44px;line-height:1;letter-spacing:-.02em}
+.open p{margin:10px 0 0 auto;font-size:17px;color:var(--muted);max-width:36ch}
+/* client feedback 2026-11-19: solid edge cards, one white icon on a panel in the category color (--side, set per event in code.js),
+   people killed or injured in a line above the text, fine cuts as two bars */
+.ev .card{--cb:#fff;--cf:var(--ink);box-shadow:inset 0 0 0 1px var(--side)}
+.ev .card .glyph{align-self:stretch;background:var(--side);margin:-18px 0 -18px -20px;padding:12px 5px;width:42px;min-width:0}
+.ev.r .card .glyph{margin:-18px -20px -18px 0}
+.ev .card.sm .glyph{margin:-13px 0 -13px -18px}.ev.r .card.sm .glyph{margin:-13px -18px -13px 0}
+.ev .card.nog{padding-left:30px}.ev .card.nog::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--side)}
+.ev.r .card.nog{padding-left:20px;padding-right:30px}.ev.r .card.nog::before{left:auto;right:0}
+.tx .ppl{display:block;width:auto;font-size:13px;font-weight:600;color:var(--ink)}
+.cut{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;margin-top:4px;font-size:13px;color:var(--ink)}
+.cut .ctt{grid-column:1 / -1;font-weight:600;color:var(--ink)}.cut .cl1{font-weight:600}.cut .cv{font-variant-numeric:tabular-nums;text-align:right}
+.cut .cb{height:10px;background:none}.cut .cb i{background:var(--ink)}.cut .cb.f i{background:var(--spine)}
+/* timeline tally (2026-11-20): aggregated, a 2x2 grid; label above, number at the bar end */
+.tick .in{display:block;padding:10px 20px 12px}
+.tick .th{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;margin-bottom:6px}.tick .tt{font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap}.tick .y{font-size:13px;font-weight:400;font-style:italic;color:var(--muted);min-width:0}
+.tnum{display:grid;grid-template-columns:var(--rx,calc(50% + 20px)) minmax(0,1fr);gap:4px 0}.tnum .tg{display:flex;flex-wrap:wrap;gap:4px 32px}
+.tn{display:flex;gap:6px;align-items:baseline;font-size:13px;color:var(--ink)}.tn b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.tn.p b{color:#8A0155}.tn.g b{color:#8A5C10}
+.tmoney{display:grid;grid-template-columns:var(--rx,calc(50% + 20px)) minmax(0,1fr);gap:4px 0;margin-top:6px}.tmoney .tm.k{padding-right:32px}
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:13px;min-width:0}.tm .tb{flex:1 1 var(--tbmin,0px);min-width:var(--tbmin,0px)}.stk .tm .tb{flex-basis:100%}
+.tm .tl1{font-weight:600}.tm .tv{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm .tb{display:flex;align-items:center;gap:8px}.tm .tb i{display:block;flex:none;height:8px;transition:width .3s var(--ease-out)}
+.tm.k .tb i{background:#262A2B}.tm.g .tl1{color:#8A5C10}.tm.g .tb i{background:#E6AE54}
+/* card header (client mockup 2026-11-20): date, other plant, people in the category color; dates live on the cards, not the spine */
+.ev .cd{font-size:13px;font-weight:600;color:var(--ink);opacity:1}
+.ev .where{font-size:13px;font-weight:400;color:var(--muted);opacity:1;margin-top:-5px}
+.tx .ppl{font-size:20px;line-height:1.25;color:var(--sideT)}
+.dt{display:none}
+@media (max-width:760px){
+  .tl{--mob:1}
+  .colh.l{text-align:left}
+  .card,.card.fill,.card.nog{grid-template-columns:minmax(0,1fr);gap:9px;padding:14px 14px 15px}
+  .card.sm{padding:11px 13px}
+  .card .cl,.card.nog .cl{grid-column:auto}
+  .card.hasclip:not(.wide) .glyph{grid-row:auto}
+  .ev.r .card,.ev.r .card.wide{grid-template-columns:minmax(0,1fr)}.ev.r .card .glyph,.ev.r .card .tx,.ev.r .card .cl,.ev.r .card.wide .glyph,.ev.r .card.wide .cl{grid-column:auto;grid-row:auto}
+  .glyph{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;width:auto}.ppl{width:auto;flex:1 1 100%;justify-content:flex-start}
+  .card p{font-size:16px}
+  .ev .card .glyph,.ev.r .card .glyph{margin:-14px -14px 0 -14px;padding:7px 12px;width:auto}.ev .card.sm .glyph,.ev.r .card.sm .glyph{margin:-11px -13px 0 -13px;padding:7px 12px;width:auto}.ev.r .card.nog{padding-left:30px;padding-right:14px}.ev.r .card.nog::before{left:0;right:auto}
+  .quote{background:var(--bg);border:1px solid var(--rule);padding:12px 12px 12px 42px}.quote::before{left:8px;top:0}.quote blockquote{font-size:18px}
+  .open .txt{text-align:center;background:var(--bg);padding:8px 12px}
+  .open p{margin:8px auto 0}
+  .dt{max-width:200px}
+  .tick .in{gap:2px 14px;padding:8px 14px}.tick .y{min-width:0;flex-basis:100%}
+  .tick .n b{font-size:18px}.tbar{flex-basis:100%;flex-wrap:wrap;row-gap:6px}.tbar .n{flex:1 1 0;min-width:0}.tbar .n.pm{justify-content:flex-end;text-align:right}.tbar .bars{order:3;flex:1 1 100%;width:auto}
+  .tick .in{padding:8px 14px 10px}/* phones (Sab 2026-12-01: counts and money did not line up): two columns like desktop, the second starting at the spine (--rx from layout()); accidents and people harmed share the left half over Penalties, units built / expanded sits over Economic incentives */.tnum{grid-template-columns:var(--rx,50%) minmax(0,1fr);gap:4px 0}.tnum .tg{padding-right:12px}.tnum .tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.tn{display:grid;gap:0;line-height:1.25;align-content:start}.tmoney{grid-template-columns:1fr;gap:4px}.tmoney .tm.k{padding-right:0}.tm{grid-template-columns:7.5em minmax(0,1fr)}
+  /* compact phone tracker (Sab 2026-12-01: too crowded): title and note on one line, smaller counts, penalties and tax incentives side by side, each value over a thin bar on one shared scale */
+  .tick .in{padding:7px 14px 8px}.tick .th{margin-bottom:4px;gap:0 8px}.tick .tt{font-size:14px}.tick .y{font-size:12px;flex-basis:auto}
+  .tn b{font-size:17px;line-height:1.15}.tn span{font-size:12px;line-height:1.2}
+  .tmoney{grid-template-columns:var(--rx,50%) minmax(0,1fr);gap:0;margin-top:6px}.tmoney .tm.k{padding-right:12px}.tm{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-end;align-items:stretch;gap:1px;font-size:12px}
+  .tm .tb,.stk .tm .tb{flex:none;flex-direction:column-reverse;align-items:flex-start;gap:3px;min-width:0}.tm .tb i{height:4px}.tm .tv{font-size:13px}
+  .bar .in{padding:8px 12px}.dec button,.dec .hl span{padding:5px 8px}.dec,.dec .hl{gap:6px}
+}
+/* reduced motion: nothing slides or grows; fades and color changes stay */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dec .hl.go,.tbar .bl,.tbar .br,.tm .tb i{transition:none}}
+
+/* milestone (2026-11-24, Sab): a row with side "milestone" sits on the spine as a short centered note, no dot, no card, no icon, not counted */
+.ms{position:absolute;z-index:4;transform:translateX(-50%);width:max-content;max-width:min(320px,80%);padding:8px 14px 10px;background:var(--bg);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.msd{font-size:13px;font-weight:600;color:var(--muted)}
+.mst{font-size:17px;font-weight:600;line-height:1.3;color:#262A2B}
+
+
+/* decade line: kept in the markup, hidden while it has no text (2026-11-30) */
+.open p:empty{display:none}
+
+/* no widows (2026-11-30): balanced last lines where the browser supports it; code.js also joins the last two words */
+.tl p,.tl .mst{text-wrap:pretty}
+
+/* image box (2026-11-30): a plain gray card with no icon in the rewards column, strip on the outer edge like the other reward cards */
+.ms.ad{margin:0;transform:none;max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;background:#fff;box-shadow:inset 0 0 0 1px #B5B9BA;padding:18px 30px 18px 20px}
+.ms.ad::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:#B5B9BA}
+.ms.ad .cd{font-size:13px;font-weight:600;color:var(--ink)}.ms.ad figcaption p{margin:0;font-size:17px;line-height:1.5;color:var(--ink)}.ms.ad .cap{padding:0;background:none}
+/* full-screen ad view (Sab 2026-12-01, after an Interface Craft critique): the ad lifts out of the timeline into the view and shrinks back on close
+   (FLIP transform set in wireLens, no @keyframes: the WordPress scoper breaks them); the dim is the dialog's own background so it can fade */
+.adbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(38,42,43,0);color:#fff;overflow:hidden;transition:background-color .34s cubic-bezier(0.4,0,0.2,1)}
+.adbox[open]{display:block}.adbox.in{background:rgba(38,42,43,.94);transition:background-color .3s var(--ease-out)}
+.adbox::backdrop{background:transparent}
+.adsc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:68px 24px 28px;overflow:auto;cursor:zoom-out}
+/* enlarged clippings always fit the window (Sab 2026-12-01: they ran off the screen); only the 2001 ad, on touch screens, fills the height and swipes sideways (.adbox.wide below) */
+.adsc img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;cursor:default;transform-origin:0 0;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+/* close: a 40 px round icon button on frosted white, floating top right; fades and scales in once the ad has nearly landed, presses down slightly */
+.adx{-webkit-appearance:none;appearance:none;position:absolute;top:14px;right:16px;z-index:1;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;opacity:0;transform:scale(.9);transition:opacity .16s ease,transform .2s var(--ease-out),background-color .15s ease;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.adbox.in .adx{opacity:1;transform:none;transition-delay:.16s,.16s,0s}
+.adx svg{width:18px;height:18px;display:block;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+@media (hover:hover) and (pointer:fine){.adx:hover{background:rgba(255,255,255,.26)}}
+.adbox.in .adx:active{transform:scale(.92);transition-delay:0s}
+/* no ring on Close for mouse or touch (Sab 2026-12-01: a theme ring showed when it took focus); keyboard users get a soft white ring */
+.adx:focus,.adx:active{outline:none;border:0;box-shadow:none}.adbox:focus{outline:none}
+.adx:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.clip img.zm{cursor:zoom-in}.clip img.zm:focus{outline:none}.clip img.zm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:760px){.adsc{padding:64px 12px 20px}}
+@media (hover:none){.adbox.wide .adsc{justify-content:flex-start;padding:64px 0 20px}.adbox.wide .adsc img{max-width:none;max-height:none;height:calc(100vh - 84px);height:calc(100dvh - 84px);width:auto;margin:auto;box-shadow:none}}
+.adimg{position:relative;cursor:zoom-in;touch-action:manipulation;margin-top:4px}
+/* hint only on touch screens (Sab 2026-12-01: no hint line on desktop) */
+.adhint{font-size:13px;color:var(--muted);font-style:italic;margin-top:-4px;display:none}
+@media (hover:none){.adhint{display:block}.lens{display:none}}
+.adimg img{display:block;width:100%;height:auto;border:1px solid rgba(13,31,45,.18)}
+/* lens (Sab 2026-12-01, after metic.studio): bigger, with a dark rim, a thin light inner ring and a soft drop shadow so it reads as a real glass; a faint highlight sits on top */
+.lens{position:absolute;left:0;top:0;will-change:translate,transform;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;border:7px solid #262A2B;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 0 0 1px rgba(38,42,43,.35),0 14px 34px rgba(13,31,45,.32),0 3px 8px rgba(13,31,45,.2);background-color:#fff;background-repeat:no-repeat;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .15s ease,transform .2s var(--ease-out);z-index:2}
+.lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.28),rgba(255,255,255,0) 42%);pointer-events:none}
+.lens.on{opacity:1;transform:none}.adimg:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+@media (max-width:760px){.ms.ad{padding:14px 14px 15px 30px}.ms.ad::after{left:0;right:auto}.lens{width:210px;height:210px;margin:-105px 0 0 -105px;border-width:5px}}
+@media (prefers-reduced-motion:reduce){.lens{transition:none;transform:none}}
+/* ad mockups (2026-12-01): .v1 full-width break, .v2 full width with the nearest red flags beside it; only on dist/formosa-ad-mockup-*.html */
+.ms.ad.v1,.ms.ad.v2{background:#F1F1EF;box-shadow:none;padding:30px max(24px,calc((100% - 860px)/2)) 26px}.ms.ad.v1::after,.ms.ad.v2::after{display:none}
+.ms.ad.v1{text-align:center;align-items:center}.ms.ad.v1 .adimg{width:100%}
+/* Sab 2026-12-01: ad, credit and hint centered on the page; date and caption centered on the spine (--so = spine minus page center, --tw = widest text that fits around the spine; set in layout()) */
+.ms.ad.v1>.cd,.ms.ad.v1>figcaption{position:relative;left:var(--so,0px);max-width:var(--tw,none)}
+.ms.ad.v2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);grid-template-areas:"cd cd" "fc fc" "near img" "near cap" "near hint";gap:8px 28px;padding-left:max(24px,calc((100% - 1040px)/2));padding-right:max(24px,calc((100% - 1040px)/2))}
+.ms.ad.v2>.cd{grid-area:cd}.ms.ad.v2>figcaption{grid-area:fc}.ms.ad.v2>.adimg{grid-area:img}.ms.ad.v2>.cap{grid-area:cap}.ms.ad.v2>.adhint{grid-area:hint}.ms.ad.v2>.near{grid-area:near}
+.near{display:flex;flex-direction:column;gap:10px;align-self:start;margin-top:4px}.near .nl{font-size:13px;color:var(--muted)}
+.mini{display:flex;background:#fff;border:1px solid var(--c);text-align:left}.mini .chip{flex:none;width:36px;background:var(--c);display:flex;justify-content:center;padding-top:9px}.mini .chip svg{width:20px;height:20px}.mini .chip svg,.mini .chip svg *{fill:#fff!important}
+.mini .mb{display:flex;flex-direction:column;gap:1px;padding:8px 12px 10px}.mini .cd{font-size:13px;font-weight:600;color:var(--ink)}.mini .pp{font-size:15px;font-weight:600;color:var(--t)}.mini .tx{font-size:15px;line-height:1.4;color:var(--ink)}
+@media (max-width:760px){.ms.ad.v1,.ms.ad.v2{padding:22px 16px 20px}.ms.ad.v2{grid-template-columns:minmax(0,1fr);grid-template-areas:"cd" "fc" "img" "cap" "hint" "near"}.ms.ad.v2 .near{margin-top:12px}}

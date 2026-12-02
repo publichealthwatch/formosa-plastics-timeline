@@ -1,0 +1,45 @@
+.pal{display:flex;gap:4px;flex-wrap:wrap}.pal button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;border:1px solid var(--rule)}.pal button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.palnote{max-width:1180px;margin:14px auto 0;font-size:13px;color:var(--muted)}
+:root[data-pal]{--hb:#fff;--rb:#fff}
+:root[data-pal] .ev.l{--side:#8A0155}:root[data-pal] .ev.r{--side:#E6AE54}
+
+:root[data-pal="edge"]{--hpf:#fff}
+:root[data-pal="edge"] .ev .card{box-shadow:inset 0 0 0 1px var(--side)}
+:root[data-pal="edge"] .ev .card .glyph{align-self:stretch;background:var(--side);margin:-18px 0 -18px -20px;padding:10px 4px;width:40px;min-width:0;gap:5px}
+:root[data-pal="edge"] .ev .card .ppl{width:32px;gap:2px 2px}
+:root[data-pal="edge"] .ev .card.away .glyph{background:#B5B9BA}
+:root[data-pal="edge"] .ev .card.nog{padding-left:30px}
+:root[data-pal="edge"] .ev .card.nog::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--side)}
+:root[data-pal="edge"] .ev .card.away.nog::before{background:#B5B9BA}
+:root[data-pal="edge"] .ev.r .card .glyph{margin:-18px -20px -18px 0}
+:root[data-pal="edge"] .ev.r .card.nog{padding-left:20px;padding-right:30px}:root[data-pal="edge"] .ev.r .card.nog::before{left:auto;right:0}
+:root[data-pal="outplac"]{--hdf:#8A0155;--hdi:#FFFFFF;--rdf:#E6AE54;--rdi:#262A2B}
+:root[data-pal="outplac"] .ev .card{box-shadow:inset 0 0 0 2px var(--side)}:root[data-pal="outplac"] .ev.r .card{box-shadow:inset 0 0 0 3px var(--side)}
+:root[data-pal="outplac"] .ev .card.away{box-shadow:none}
+@media (max-width:760px){:root[data-pal="edge"] .ev .card .glyph,:root[data-pal="edge"] .ev.r .card .glyph{margin:-14px -14px 0 -14px;padding:8px 14px;width:auto}:root[data-pal="edge"] .ev.r .card.nog{padding-left:34px;padding-right:14px}:root[data-pal="edge"] .ev.r .card.nog::before{left:0;right:auto}:root[data-pal="edge"] .ev .card .ppl{width:auto}}
+/* Ledger (2026-11-19, from Details references: Jailhouse Lawyer Initiative history timeline for the solid period band, hard ink rules
+   and the dot over the active year; GKC about page for the oversized year, capped at 44 px 2026-11-19). White page, Inter 600, only purple, gold and ash. */
+:root[data-pal="ledger"]{--hpf:#fff;--spine:#262A2B}
+:root[data-pal="ledger"] .ev .card{box-shadow:inset 0 0 0 1px #262A2B}
+:root[data-pal="ledger"] .ev .card .glyph{align-self:stretch;background:var(--side);margin:-18px 0 -18px -20px;padding:12px 4px;width:40px;min-width:0;gap:5px}
+:root[data-pal="ledger"] .ev .card .ppl{width:32px;gap:2px 2px}
+:root[data-pal="ledger"] .ev .card.away .glyph{background:#B5B9BA}
+:root[data-pal="ledger"] .ev .card.nog{padding-left:30px}
+:root[data-pal="ledger"] .ev .card.nog::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--side)}
+:root[data-pal="ledger"] .ev .card.away.nog::before{background:#B5B9BA}
+:root[data-pal="ledger"] .ev.r .card .glyph{margin:-18px -20px -18px 0}
+:root[data-pal="ledger"] .ev.r .card.nog{padding-left:20px;padding-right:30px}:root[data-pal="ledger"] .ev.r .card.nog::before{left:auto;right:0}
+:root[data-pal="ledger"] .ev .cd{opacity:1;color:#262A2B}
+:root[data-pal="ledger"] .colh{font-size:13px;padding-bottom:6px;border-bottom:1px solid #262A2B}
+/* decade: a solid ash band across both columns, the decade in white at 44 px, the line under it at the bottom right */
+:root[data-pal="ledger"] .open .txt{left:0!important;right:0!important;width:auto!important;text-align:left;background:#262A2B;color:#fff;padding:22px 24px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34ch);align-items:end;gap:8px 24px}
+:root[data-pal="ledger"] .open .num{font-size:44px;line-height:1;letter-spacing:-.02em}
+:root[data-pal="ledger"] .open p{margin:0;color:#B5B9BA;font-size:17px;max-width:none}
+/* decade index: no pills, a dot over the current decade */
+:root[data-pal="ledger"] .bar{border-top:1px solid #262A2B}
+:root[data-pal="ledger"] .dec button{border-radius:0;position:relative;padding-top:12px}
+:root[data-pal="ledger"] .dec button[aria-current="true"]{background:none;color:#262A2B}
+:root[data-pal="ledger"] .dec button[aria-current="true"]::before{content:"";position:absolute;top:2px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#262A2B}
+:root[data-pal="ledger"] .tick{border-bottom:1px solid #262A2B}
+@media (max-width:760px){:root[data-pal="ledger"] .ev .card .glyph,:root[data-pal="ledger"] .ev.r .card .glyph{margin:-14px -14px 0 -14px;padding:8px 14px;width:auto}:root[data-pal="ledger"] .ev.r .card.nog{padding-left:30px;padding-right:14px}:root[data-pal="ledger"] .ev.r .card.nog::before{left:0;right:auto}:root[data-pal="ledger"] .ev .card .ppl{width:auto}
+ :root[data-pal="ledger"] .open .txt{grid-template-columns:minmax(0,1fr);padding:18px 16px 16px}}

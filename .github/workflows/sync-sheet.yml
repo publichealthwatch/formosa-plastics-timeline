@@ -1,0 +1,66 @@
+# Sync from Google Sheet: rebuilds the timeline from the reporters' sheet and publishes it.
+# How to run: Actions tab, "Sync from Google Sheet", Run workflow, Run workflow. Live about 2 minutes later.
+# Needs the SHEET_ID repo secret (Settings, Secrets and variables, Actions), so the sheet id never
+# appears in this public repo or its logs. The build code is in timeline/ (copied there by Sab's build/publish.sh).
+name: Sync from Google Sheet
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-sheet
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Pull the sheet
+        working-directory: timeline
+        env:
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: |
+          if [ -z "$SHEET_ID" ]; then
+            echo "::error::The SHEET_ID secret is missing. A repo admin adds it under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+          node build/fetch-google.mjs
+
+      - name: Build the timeline
+        working-directory: timeline
+        run: |
+          node build/build.js 2> >(tee warnings.txt >&2)
+          python3 build/wordpress.py
+
+      - name: Publish
+        env:
+          ACTOR: ${{ github.actor }}
+        run: |
+          cp timeline/dist/github-pages/index.html index.html
+          cp timeline/dist/github-pages/embed.js embed.js
+          {
+            echo "## Sync from Google Sheet"
+            if [ -s timeline/warnings.txt ]; then
+              echo "Notes from the build (the page still published; fix these rows in the sheet and sync again):"
+              echo '```'; cat timeline/warnings.txt; echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          git add index.html embed.js
+          if git diff --cached --quiet; then
+            echo "No changes: the live timeline already matches the sheet." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync from Google Sheet (run by $ACTOR)"
+          git push
+          echo "Published. Live in about 2 minutes at https://publichealthwatch.github.io/formosa-plastics-timeline/" | tee -a "$GITHUB_STEP_SUMMARY"
